@@ -48,7 +48,8 @@ const DisasterModules = () => {
       setLoading(true);
       const token = localStorage.getItem('token');
       
-      const response = await axios.get(`${API_BASE_URL}/disasters/personalized/modules`, {
+      // Use HYBRID algorithm: combines static state mapping + KNN with real disaster data
+      const response = await axios.get(`${API_BASE_URL}/disasters/personalized/hybrid`, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -68,7 +69,12 @@ const DisasterModules = () => {
   const getFilteredModules = () => {
     switch (selectedFilter) {
       case 'primary':
-        return modules.filter(m => m.locationPriority === 'PRIMARY');
+        // For hybrid: CRITICAL and HIGH are high priority
+        return modules.filter(m => 
+          m.locationPriority === 'PRIMARY' || 
+          m.locationPriority === 'CRITICAL' || 
+          m.locationPriority === 'HIGH'
+        );
       case 'recommended':
         return modules.filter(m => m.recommended);
       default:
@@ -121,11 +127,11 @@ const DisasterModules = () => {
 
       {/* Location Info Card */}
       {location && (
-        <div className={`location-info-card ${getRiskLevelClass(location.riskLevel)}`}>
+        <div className={`location-info-card ${location.riskLevel ? getRiskLevelClass(location.riskLevel) : 'risk-high'}`}>
           <div className="location-header">
             <h2>📍 Your Location</h2>
-            <span className={`risk-badge ${getRiskLevelClass(location.riskLevel)}`}>
-              {location.riskLevel.replace(/_/g, ' ')}
+            <span className={`risk-badge ${location.riskLevel ? getRiskLevelClass(location.riskLevel) : 'risk-high'}`}>
+              {location.riskLevel ? location.riskLevel.replace(/_/g, ' ') : 'HIGH'}
             </span>
           </div>
           
@@ -140,14 +146,24 @@ const DisasterModules = () => {
                 <span className="value">{location.city}</span>
               </div>
             )}
-            <div className="location-item">
-              <span className="label">Region:</span>
-              <span className="value">{location.region}</span>
-            </div>
-            <div className="location-item">
-              <span className="label">Earthquake Zone:</span>
-              <span className="value">Zone {location.earthquakeZone}</span>
-            </div>
+            {location.region && (
+              <div className="location-item">
+                <span className="label">Region:</span>
+                <span className="value">{location.region}</span>
+              </div>
+            )}
+            {location.earthquakeZone && (
+              <div className="location-item">
+                <span className="label">Earthquake Zone:</span>
+                <span className="value">Zone {location.earthquakeZone}</span>
+              </div>
+            )}
+            {location.coordinates && (
+              <div className="location-item">
+                <span className="label">🎯 Using:</span>
+                <span className="value">Hybrid KNN Algorithm</span>
+              </div>
+            )}
           </div>
 
           {location.specialNotes && (
@@ -172,7 +188,11 @@ const DisasterModules = () => {
             className={`filter-btn ${selectedFilter === 'primary' ? 'active' : ''}`}
             onClick={() => setSelectedFilter('primary')}
           >
-            High Priority ({modules.filter(m => m.locationPriority === 'PRIMARY').length})
+            High Priority ({modules.filter(m => 
+              m.locationPriority === 'PRIMARY' || 
+              m.locationPriority === 'CRITICAL' || 
+              m.locationPriority === 'HIGH'
+            ).length})
           </button>
           <button
             className={`filter-btn ${selectedFilter === 'recommended' ? 'active' : ''}`}

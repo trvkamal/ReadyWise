@@ -16,7 +16,11 @@ const {
   getModuleLessons,
   getModuleQuiz,
   submitModuleQuiz,
-  submitQuiz
+  submitQuiz,
+  // NEW KNN endpoints
+  getKNNPersonalizedModules,
+  getHybridPersonalizedModules,
+  getCacheStatus
 } = require('../controllers/disaster.controller');
 const { protect, restrictTo } = require('../middleware/auth.middleware');
 
@@ -41,6 +45,24 @@ router.get('/:id/safety-steps', getSafetySteps);
 // @desc    Get personalized modules based on student location
 // @access  Private (Student)
 router.get('/personalized/modules', protect, restrictTo('student'), getPersonalizedDisasterModules);
+
+// NEW: KNN-based personalization
+// @route   GET /api/disasters/personalized/knn
+// @desc    Get KNN-based personalized modules using location coordinates
+// @access  Private (Student)
+router.get('/personalized/knn', protect, restrictTo('student'), getKNNPersonalizedModules);
+
+// NEW: Hybrid personalization (Static + KNN)
+// @route   GET /api/disasters/personalized/hybrid
+// @desc    Get hybrid personalized modules (Static + KNN weighted)
+// @access  Private (Student)
+router.get('/personalized/hybrid', protect, restrictTo('student'), getHybridPersonalizedModules);
+
+// NEW: Cache status
+// @route   GET /api/disasters/cache/status
+// @desc    Get disaster data cache status
+// @access  Private (Teacher/Admin)
+router.get('/cache/status', protect, restrictTo('teacher', 'organization'), getCacheStatus);
 
 // @route   GET /api/disasters/module/:moduleId
 // @desc    Get module details

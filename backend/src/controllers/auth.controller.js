@@ -67,16 +67,22 @@ exports.registerOrganization = async (req, res) => {
       });
     }
 
-    // Create organization with location data
+    // Auto-geocode location (get latitude/longitude from city/state)
+    const { normalizeLocation } = require('../services/geocoding.service');
+    const locationData = normalizeLocation({ state, city, pincode });
+
+    // Create organization with location data including coordinates
     const organization = await Organization.create({
       organizationName,
       email,
       password,
       location: { 
-        state, 
-        city,
+        state: locationData.state, 
+        city: locationData.city,
         district: district || undefined,
-        pincode: pincode || undefined
+        pincode: locationData.pincode,
+        latitude: locationData.latitude,
+        longitude: locationData.longitude
       },
       ...req.body
     });
@@ -224,7 +230,7 @@ exports.registerTeacher = async (req, res) => {
 
     // Update organization teacher count
     organization.totalTeachers += 1;
-    await organization.save();
+    await organization.save({ validateBeforeSave: false });
 
     // Generate verification token
     const verificationToken = teacher.createVerificationToken();
@@ -381,7 +387,7 @@ exports.registerStudent = async (req, res) => {
 
     // Update organization student count
     organization.totalStudents += 1;
-    await organization.save();
+    await organization.save({ validateBeforeSave: false });
 
     // Generate verification token
     const verificationToken = student.createVerificationToken();

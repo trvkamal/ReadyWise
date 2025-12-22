@@ -1,0 +1,97 @@
+[
+  {
+    "id": 1,
+    "name": "Kumbh Mela Stampede",
+    "type": "stampede",
+    "date": "2013-02-10",
+    "location": {
+      "lat": 25.4358,
+      "lng": 81.8463,
+      "city": "Allahabad",
+      "state": "Uttar Pradesh",
+      "district": "Prayagraj"
+    },
+    "severity": 9,
+    "deaths": 36,
+    "injured": 39,
+    "crowdSize": 30000000,
+    "event": "Religious Gathering",
+    "source": "Manual"
+  },
+  {
+    "id": 2,
+    "name": "Mumbai Elphinstone Road Stampede",
+    "type": "stampede",
+    "date": "2017-09-29",
+    "location": {
+      "lat": 19.0054,
+      "lng": 72.8371,
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "district": "Mumbai Suburban"
+    },
+    "severity": 8,
+    "deaths": 23,
+    "injured": 39,
+    "crowdSize": 10000,
+    "event": "Railway Station Rush Hour",
+    "source": "Manual"
+  },
+  {
+    "id": 3,
+    "name": "Sabarimala Temple Stampede",
+    "type": "stampede",
+    "date": "2011-01-14",
+    "location": {
+      "lat": 9.4348,
+      "lng": 77.0798,
+      "city": "Sabarimala",
+      "state": "Kerala",
+      "district": "Pathanamthitta"
+    },
+    "severity": 10,
+    "deaths": 106,
+    "injured": 100,
+    "crowdSize": 1000000,
+    "event": "Religious Festival",
+    "source": "Manual"
+  },
+  {
+    "id": 4,
+    "name": "Pratapgarh Stampede",
+    "type": "stampede",
+    "date": "2010-03-04",
+    "location": {
+      "lat": 25.8985,
+      "lng": 81.9466,
+      "city": "Kunda",
+      "state": "Uttar Pradesh",
+      "district": "Pratapgarh"
+    },
+    "severity": 9,
+    "deaths": 63,
+    "injured": 100,
+    "crowdSize": 50000,
+    "event": "Religious Gathering",
+    "source": "Manual"
+  },
+  {
+    "id": 5,
+    "name": "Godavari Pushkaram Stampede",
+    "type": "stampede",
+    "date": "2015-07-14",
+    "location": {
+      "lat": 17.3850,
+      "lng": 82.1370,
+      "city": "Rajahmundry",
+      "state": "Andhra Pradesh",
+      "district": "East Godavari"
+    },
+    "severity": 9,
+    "deaths": 27,
+    "injured": 20,
+    "crowdSize": 2000000,
+    "event": "Religious Festival",
+    "source": "Manual"
+  }
+]

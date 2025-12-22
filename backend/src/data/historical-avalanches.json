@@ -1,0 +1,97 @@
+[
+  {
+    "id": 1,
+    "name": "Siachen Avalanche",
+    "type": "avalanche",
+    "date": "2016-02-03",
+    "location": {
+      "lat": 35.4,
+      "lng": 77.0,
+      "region": "Siachen Glacier",
+      "state": "Jammu and Kashmir",
+      "altitude": 5700
+    },
+    "severity": 10,
+    "deaths": 10,
+    "injured": 0,
+    "militaryPersonnel": true,
+    "trigger": "Heavy Snowfall",
+    "source": "Manual"
+  },
+  {
+    "id": 2,
+    "name": "Gurez Avalanche",
+    "type": "avalanche",
+    "date": "2017-01-26",
+    "location": {
+      "lat": 34.6333,
+      "lng": 74.8833,
+      "region": "Gurez Valley",
+      "state": "Jammu and Kashmir",
+      "altitude": 3000
+    },
+    "severity": 9,
+    "deaths": 15,
+    "injured": 5,
+    "militaryPersonnel": true,
+    "trigger": "Heavy Snowfall",
+    "source": "Manual"
+  },
+  {
+    "id": 3,
+    "name": "Uttarakhand Avalanche",
+    "type": "avalanche",
+    "date": "2019-11-09",
+    "location": {
+      "lat": 30.5728,
+      "lng": 79.6543,
+      "region": "Nanda Devi",
+      "state": "Uttarakhand",
+      "altitude": 4200
+    },
+    "severity": 8,
+    "deaths": 8,
+    "injured": 0,
+    "militaryPersonnel": false,
+    "trigger": "Mountaineering Expedition",
+    "source": "Manual"
+  },
+  {
+    "id": 4,
+    "name": "Himachal Pradesh Avalanche",
+    "type": "avalanche",
+    "date": "2015-02-08",
+    "location": {
+      "lat": 32.2396,
+      "lng": 77.1887,
+      "region": "Lahaul-Spiti",
+      "state": "Himachal Pradesh",
+      "altitude": 3500
+    },
+    "severity": 7,
+    "deaths": 5,
+    "injured": 3,
+    "militaryPersonnel": false,
+    "trigger": "Heavy Snowfall",
+    "source": "Manual"
+  },
+  {
+    "id": 5,
+    "name": "Arunachal Pradesh Avalanche",
+    "type": "avalanche",
+    "date": "2020-02-12",
+    "location": {
+      "lat": 27.5330,
+      "lng": 92.6308,
+      "region": "Tawang",
+      "state": "Arunachal Pradesh",
+      "altitude": 4000
+    },
+    "severity": 6,
+    "deaths": 3,
+    "injured": 2,
+    "militaryPersonnel": true,
+    "trigger": "Heavy Snowfall",
+    "source": "Manual"
+  }
+]

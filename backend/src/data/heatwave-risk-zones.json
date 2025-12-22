@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "description": "State-wise heatwave risk zones with temperature thresholds and vulnerability factors",
+    "source": "India Meteorological Department (IMD) + Manual Compilation",
+    "lastUpdated": "2025-12-18"
+  },
+  "states": {
+    "Rajasthan": {
+      "riskLevel": "EXTREME",
+      "threshold": 45,
+      "peakMonths": ["May", "June"],
+      "avgAnnualHeatwaveDays": 40,
+      "vulnerableDistricts": [
+        {"name": "Churu", "maxTemp": 50, "lat": 28.2969, "lng": 74.9647},
+        {"name": "Bikaner", "maxTemp": 48, "lat": 28.0229, "lng": 73.3119},
+        {"name": "Jaisalmer", "maxTemp": 49, "lat": 26.9157, "lng": 70.9083}
+      ]
+    },
+    "Andhra Pradesh": {
+      "riskLevel": "VERY_HIGH",
+      "threshold": 42,
+      "peakMonths": ["April", "May", "June"],
+      "avgAnnualHeatwaveDays": 35,
+      "vulnerableDistricts": [
+        {"name": "Anantapur", "maxTemp": 46, "lat": 14.6819, "lng": 77.6006},
+        {"name": "Kurnool", "maxTemp": 45, "lat": 15.8281, "lng": 78.0373}
+      ]
+    },
+    "Maharashtra": {
+      "riskLevel": "VERY_HIGH",
+      "threshold": 43,
+      "peakMonths": ["April", "May"],
+      "avgAnnualHeatwaveDays": 30,
+      "vulnerableDistricts": [
+        {"name": "Chandrapur", "maxTemp": 48, "lat": 19.9615, "lng": 79.2961},
+        {"name": "Nagpur", "maxTemp": 47, "lat": 21.1458, "lng": 79.0882},
+        {"name": "Akola", "maxTemp": 46, "lat": 20.7002, "lng": 77.0082}
+      ]
+    },
+    "Telangana": {
+      "riskLevel": "HIGH",
+      "threshold": 42,
+      "peakMonths": ["April", "May"],
+      "avgAnnualHeatwaveDays": 28,
+      "vulnerableDistricts": [
+        {"name": "Adilabad", "maxTemp": 46, "lat": 19.6640, "lng": 78.5310},
+        {"name": "Nizamabad", "maxTemp": 45, "lat": 18.6725, "lng": 78.0941}
+      ]
+    },
+    "Odisha": {
+      "riskLevel": "HIGH",
+      "threshold": 42,
+      "peakMonths": ["April", "May"],
+      "avgAnnualHeatwaveDays": 25,
+      "vulnerableDistricts": [
+        {"name": "Titlagarh", "maxTemp": 47, "lat": 20.2830, "lng": 83.1503},
+        {"name": "Balangir", "maxTemp": 46, "lat": 20.7095, "lng": 83.4918}
+      ]
+    },
+    "Gujarat": {
+      "riskLevel": "HIGH",
+      "threshold": 43,
+      "peakMonths": ["May", "June"],
+      "avgAnnualHeatwaveDays": 25,
+      "vulnerableDistricts": [
+        {"name": "Ahmedabad", "maxTemp": 46, "lat": 23.0225, "lng": 72.5714},
+        {"name": "Surendranagar", "maxTemp": 45, "lat": 22.7034, "lng": 71.6378}
+      ]
+    },
+    "Madhya Pradesh": {
+      "riskLevel": "HIGH",
+      "threshold": 43,
+      "peakMonths": ["May", "June"],
+      "avgAnnualHeatwaveDays": 25,
+      "vulnerableDistricts": [
+        {"name": "Khargone", "maxTemp": 46, "lat": 21.8234, "lng": 75.6147},
+        {"name": "Gwalior", "maxTemp": 45, "lat": 26.2183, "lng": 78.1828}
+      ]
+    },
+    "Uttar Pradesh": {
+      "riskLevel": "MODERATE_HIGH",
+      "threshold": 42,
+      "peakMonths": ["May", "June"],
+      "avgAnnualHeatwaveDays": 20,
+      "vulnerableDistricts": [
+        {"name": "Allahabad", "maxTemp": 47, "lat": 25.4358, "lng": 81.8463},
+        {"name": "Banda", "maxTemp": 46, "lat": 25.4761, "lng": 80.3346}
+      ]
+    },
+    "Delhi": {
+      "riskLevel": "MODERATE_HIGH",
+      "threshold": 42,
+      "peakMonths": ["May", "June"],
+      "avgAnnualHeatwaveDays": 22,
+      "vulnerableDistricts": [
+        {"name": "New Delhi", "maxTemp": 46, "lat": 28.6139, "lng": 77.2090}
+      ]
+    },
+    "Haryana": {
+      "riskLevel": "MODERATE_HIGH",
+      "threshold": 42,
+      "peakMonths": ["May", "June"],
+      "avgAnnualHeatwaveDays": 20,
+      "vulnerableDistricts": [
+        {"name": "Hisar", "maxTemp": 47, "lat": 29.1492, "lng": 75.7217}
+      ]
+    }
+  }
+}

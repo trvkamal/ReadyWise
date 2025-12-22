@@ -88,10 +88,8 @@ const StudentDashboard = () => {
   if (loading) {
     return (
       <div className="dashboard-loading">
-        <div className="loading-spinner">
-          <div className="spinner"></div>
-          <p>Loading dashboard...</p>
-        </div>
+        <div className="spinner"></div>
+        <p>Loading dashboard...</p>
       </div>
     );
   }

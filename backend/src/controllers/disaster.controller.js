@@ -97,12 +97,18 @@ const getPersonalizedDisasterModules = async (req, res) => {
 
     const { state, city } = student.organization.location;
 
+    console.log('📍 Student location:', state, city);
+
     // Get personalized module priority
     const personalizedOrder = getPersonalizedModules(state, city);
     const locationInfo = getDisasterPriority(state, city);
 
+    console.log('📊 Personalized order count:', personalizedOrder.length);
+
     // Fetch actual module data from database
     const modules = await DisasterModule.find({ isActive: true });
+    
+    console.log('💾 Modules from DB:', modules.length);
 
     // Map modules with personalized priority
     const personalizedModules = personalizedOrder.map(priorityInfo => {
@@ -1906,6 +1912,252 @@ const getGradeFeedback = (level, percentage) => {
   return feedback.needs_improvement;
 };
 
+// ============================================================================
+// NEW KNN-BASED PERSONALIZATION ENDPOINTS
+// ============================================================================
+
+const { 
+  getKNNPersonalizedModules: getKNNModules, 
+  getHybridPersonalizedModules: getHybridModules 
+} = require('../services/disaster-mapping.service');
+const { getCacheInfo, clearCache } = require('../services/disaster-cache.service');
+
+/**
+ * @route   GET /api/disasters/personalized/knn
+ * @desc    Get KNN-based personalized disaster modules using location coordinates
+ * @access  Private (Student)
+ */
+const getKNNPersonalizedModules = async (req, res) => {
+  try {
+    const studentId = req.user.id;
+
+    const student = await Student.findById(studentId).populate('organization', 'location');
+
+    if (!student) {
+      return sendNotFound(res, 'Student');
+    }
+
+    const { state, city, latitude, longitude } = student.organization.location;
+
+    // Check if coordinates are available
+    if (!latitude || !longitude) {
+      // Try to auto-geocode if missing
+      const { getCoordinates } = require('../services/geocoding.service');
+      const coords = getCoordinates(state, city, student.organization.location.pincode);
+      
+      // Update organization with coordinates
+      student.organization.location.latitude = coords.latitude;
+      student.organization.location.longitude = coords.longitude;
+      await student.organization.save();
+      
+      console.log(`Auto-geocoded organization during KNN request: ${coords.resolvedLocation}`);
+      
+      // Use the newly geocoded coordinates
+      return performKNNQuery(res, coords.latitude, coords.longitude, state, city);
+    }
+
+    return performKNNQuery(res, latitude, longitude, state, city);
+
+  } catch (error) {
+    console.error('Error in getKNNPersonalizedModules:', error);
+    return sendError(res, error.message);
+  }
+};
+
+// Helper function to avoid code duplication
+async function performKNNQuery(res, latitude, longitude, state, city) {
+  try {
+    // Get KNN-based personalized modules
+    const personalizedOrder = await getKNNModules(latitude, longitude, state);
+
+    // Fetch actual module data from database
+    const modules = await DisasterModule.find({ isActive: true });
+
+    // Map modules with KNN priority
+    const personalizedModules = personalizedOrder.map(priorityInfo => {
+      const moduleData = modules.find(m => m.disasterType === priorityInfo.type);
+      
+      if (!moduleData) return null;
+
+      return {
+        _id: moduleData._id,
+        disasterType: moduleData.disasterType,
+        name: moduleData.name,
+        icon: moduleData.icon,
+        description: moduleData.description,
+        color: moduleData.color,
+        totalLessons: moduleData.totalLessons,
+        totalQuestions: moduleData.totalQuestions,
+        // KNN-specific data
+        knnScore: priorityInfo.knnScore,
+        locationPriority: priorityInfo.locationPriority,
+        displayOrder: priorityInfo.displayOrder,
+        recommended: priorityInfo.recommended,
+        urgent: priorityInfo.urgent,
+        historicalCount: priorityInfo.historicalCount,
+        nearestEventDistance: priorityInfo.nearestEventDistance,
+        riskAnalysis: priorityInfo.riskAnalysis,
+        algorithm: priorityInfo.algorithm,
+        regionalContent: moduleData.getRegionalContent(state)
+      };
+    }).filter(m => m !== null);
+
+    return sendSuccess(res, {
+      modules: personalizedModules,
+      location: {
+        state,
+        city,
+        coordinates: { latitude, longitude }
+      },
+      algorithm: 'KNN',
+      stats: {
+        totalModules: personalizedModules.length,
+        criticalDisasters: personalizedModules.filter(m => m.locationPriority === 'CRITICAL').length,
+        highRiskDisasters: personalizedModules.filter(m => m.locationPriority === 'HIGH').length,
+        recommendedModules: personalizedModules.filter(m => m.recommended).length,
+        urgentModules: personalizedModules.filter(m => m.urgent).length
+      }
+    }, 'KNN-based personalized modules retrieved successfully');
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * @route   GET /api/disasters/personalized/hybrid
+ * @desc    Get hybrid (Static + KNN) personalized disaster modules
+ * @access  Private (Student)
+ */
+const getHybridPersonalizedModules = async (req, res) => {
+  try {
+    const studentId = req.user.id;
+
+    const student = await Student.findById(studentId).populate('organization', 'location');
+
+    if (!student) {
+      return sendNotFound(res, 'Student');
+    }
+
+    const { state, city, latitude, longitude } = student.organization.location;
+
+    console.log('🎯 HYBRID ENDPOINT CALLED');
+    console.log('📍 Location:', { state, city, latitude, longitude });
+
+    if (!latitude || !longitude) {
+      console.log('❌ Missing coordinates, falling back to static');
+      return sendError(res, 'Organization location coordinates not available. Using static prioritization.', 400);
+    }
+
+    // Get hybrid personalized modules (static + KNN weighted)
+    console.log('🔄 Calling getHybridModules...');
+    const personalizedOrder = await getHybridModules(latitude, longitude, state);
+    
+    console.log('✅ Received', personalizedOrder.length, 'modules');
+    console.log('📊 Full priority breakdown:');
+    const priorityCounts = {};
+    personalizedOrder.forEach(m => {
+      priorityCounts[m.locationPriority] = (priorityCounts[m.locationPriority] || 0) + 1;
+    });
+    console.log(priorityCounts);
+    console.log('Sample modules:', personalizedOrder.slice(0, 3).map(m => ({
+      type: m.type,
+      hybridScore: m.hybridScore,
+      staticScore: m.staticScore,
+      knnScore: m.knnScore,
+      priority: m.locationPriority
+    })));
+
+    // Fetch actual module data from database
+    const modules = await DisasterModule.find({ isActive: true });
+
+    // Map modules with hybrid priority
+    const personalizedModules = personalizedOrder.map(priorityInfo => {
+      const moduleData = modules.find(m => m.disasterType === priorityInfo.type);
+      
+      if (!moduleData) return null;
+
+      return {
+        _id: moduleData._id,
+        disasterType: moduleData.disasterType,
+        name: moduleData.name,
+        icon: moduleData.icon,
+        description: moduleData.description,
+        color: moduleData.color,
+        totalLessons: moduleData.totalLessons,
+        totalQuestions: moduleData.totalQuestions,
+        // Hybrid-specific data
+        hybridScore: priorityInfo.hybridScore,
+        staticScore: priorityInfo.staticScore,
+        knnScore: priorityInfo.knnScore,
+        staticPriority: priorityInfo.staticPriority,
+        locationPriority: priorityInfo.locationPriority,
+        displayOrder: priorityInfo.displayOrder,
+        recommended: priorityInfo.recommended,
+        urgent: priorityInfo.urgent,
+        historicalCount: priorityInfo.historicalCount,
+        nearestEventDistance: priorityInfo.nearestEventDistance,
+        riskAnalysis: priorityInfo.riskAnalysis,
+        algorithm: priorityInfo.algorithm,
+        regionalContent: moduleData.getRegionalContent(state)
+      };
+    }).filter(m => m !== null);
+
+    return sendSuccess(res, {
+      modules: personalizedModules,
+      location: {
+        state,
+        city,
+        coordinates: { latitude, longitude }
+      },
+      algorithm: 'HYBRID',
+      weights: { static: 0.85, knn: 0.15 },
+      stats: {
+        totalModules: personalizedModules.length,
+        criticalDisasters: personalizedModules.filter(m => m.locationPriority === 'CRITICAL').length,
+        highRiskDisasters: personalizedModules.filter(m => m.locationPriority === 'HIGH').length,
+        recommendedModules: personalizedModules.filter(m => m.recommended).length,
+        urgentModules: personalizedModules.filter(m => m.urgent).length
+      }
+    }, 'Hybrid personalized modules retrieved successfully');
+
+  } catch (error) {
+    console.error('Error in getHybridPersonalizedModules:', error);
+    return sendError(res, error.message);
+  }
+};
+
+/**
+ * @route   GET /api/disasters/cache/status
+ * @desc    Get disaster data cache status
+ * @access  Private (Admin/Teacher)
+ */
+const getCacheStatus = async (req, res) => {
+  try {
+    const cacheInfo = await getCacheInfo();
+    
+    return sendSuccess(res, cacheInfo, 'Cache status retrieved successfully');
+  } catch (error) {
+    console.error('Error getting cache status:', error);
+    return sendError(res, error.message);
+  }
+};
+
+/**
+ * @route   DELETE /api/disasters/cache
+ * @desc    Clear disaster data cache (force refresh)
+ * @access  Private (Admin only)
+ */
+const clearDisasterCache = async (req, res) => {
+  try {
+    await clearCache();
+    
+    return sendSuccess(res, null, 'Disaster data cache cleared successfully');
+  } catch (error) {
+    console.error('Error clearing cache:', error);
+    return sendError(res, error.message);
+  }
+};
+
 module.exports = {
   getDisasters,
   getDisasterDetails,
@@ -1917,5 +2169,9 @@ module.exports = {
   getModuleLessons,
   getModuleQuiz,
   submitModuleQuiz,
-  submitQuiz
+  submitQuiz,
+  // NEW KNN-based endpoints
+  getKNNPersonalizedModules,
+  getHybridPersonalizedModules,
+  getCacheStatus
 };

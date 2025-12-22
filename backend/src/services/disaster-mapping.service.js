@@ -128,9 +128,9 @@ const stateDisasterMapping = {
   },
   "Tamil Nadu": {
     riskLevel: "HIGH",
-    primary: ["cyclone", "drought"],
-    secondary: ["flood", "heatwave"],
-    tertiary: ["tsunami"],
+    primary: ["cyclone", "flood"],
+    secondary: ["heatwave", "drought"],
+    tertiary: ["tsunami", "fire"],
     earthquakeZone: "II-III",
     region: "Southern Coastal",
     specialNotes: "Pre-monsoon and retreat monsoon cyclones"
@@ -519,11 +519,196 @@ const getDisasterStats = (state) => {
   };
 };
 
+// ============================================================================
+// KNN-BASED PERSONALIZATION (NEW ALGORITHM)
+// ============================================================================
+
+const { fetchAllDisasterData } = require('./disaster-api.service');
+const { getCachedDisasters, setCachedDisasters } = require('./disaster-cache.service');
+const { calculateAllKNNScores } = require('./knn-algorithm.service');
+
+/**
+ * Get all disaster data (API + Manual) with caching
+ * @returns {Promise<Object>} Combined disaster data
+ */
+async function getAllDisasterData() {
+  // Try cache first
+  let disasterData = await getCachedDisasters();
+  
+  if (!disasterData) {
+    console.log('Cache miss - fetching from APIs...');
+    disasterData = await fetchAllDisasterData();
+    await setCachedDisasters(disasterData);
+  }
+  
+  return disasterData;
+}
+
+/**
+ * Get KNN-based personalized modules (NEW ALGORITHM)
+ * @param {number} latitude - User latitude
+ * @param {number} longitude - User longitude
+ * @param {string} state - User's state
+ * @returns {Promise<Array>} Personalized disaster modules sorted by KNN risk score
+ */
+async function getKNNPersonalizedModules(latitude, longitude, state) {
+  try {
+    // Get all disaster data
+    const allDisasterData = await getAllDisasterData();
+    
+    // Calculate KNN scores for all disaster types
+    const knnScores = await calculateAllKNNScores(latitude, longitude, state, allDisasterData);
+    
+    // Map to module format with KNN data
+    return knnScores.map((scoreData, index) => {
+      const module = disasterModules[scoreData.type];
+      
+      // Determine priority based on KNN score
+      let priority = 'LOW';
+      let recommended = false;
+      let urgent = false;
+      
+      if (scoreData.score >= 70) {
+        priority = 'CRITICAL';
+        recommended = true;
+        urgent = true;
+      } else if (scoreData.score >= 50) {
+        priority = 'HIGH';
+        recommended = true;
+      } else if (scoreData.score >= 30) {
+        priority = 'MODERATE';
+        recommended = true;
+      }
+      
+      return {
+        ...module,
+        type: scoreData.type,
+        knnScore: scoreData.score,
+        historicalCount: scoreData.count,
+        nearestEventDistance: scoreData.nearestDistance,
+        riskAnalysis: scoreData.analysis,
+        locationPriority: priority,
+        displayOrder: index + 1,
+        recommended: recommended,
+        urgent: urgent,
+        algorithm: 'KNN'
+      };
+    });
+  } catch (error) {
+    console.error('KNN personalization error:', error.message);
+    // Fallback to static method
+    return getPersonalizedModules(state);
+  }
+}
+
+/**
+ * Get hybrid personalized modules (Static + KNN weighted)
+ * @param {number} latitude - User latitude
+ * @param {number} longitude - User longitude
+ * @param {string} state - User's state
+ * @param {Object} weights - Algorithm weights { static: 0.4, knn: 0.6 }
+ * @returns {Promise<Array>} Hybrid personalized modules
+ */
+async function getHybridPersonalizedModules(latitude, longitude, state, weights = { static: 0.85, knn: 0.15 }) {
+  try {
+    console.log('🔧 getHybridPersonalizedModules called with:', { latitude, longitude, state });
+    console.log('⚖️  Weights - Static:', weights.static, 'KNN:', weights.knn);
+    
+    // Get static scores
+    const staticModules = getPersonalizedModules(state);
+    console.log('📋 Static modules:', staticModules.length);
+    
+    const staticScores = {};
+    staticModules.forEach((mod, index) => {
+      // Convert display order to score (1st = 100, 2nd = 95, etc)
+      staticScores[mod.type] = 100 - (index * 5);
+    });
+    
+    console.log('📊 Static priority for', state + ':');
+    console.log('  Top 3:', staticModules.slice(0, 3).map(m => `${m.type} (${staticScores[m.type]})`).join(', '));
+    
+    // Get KNN scores
+    console.log('🤖 Calling KNN algorithm...');
+    const knnModules = await getKNNPersonalizedModules(latitude, longitude, state);
+    console.log('📊 KNN modules:', knnModules.length);
+    
+    const knnScores = {};
+    knnModules.forEach(mod => {
+      knnScores[mod.type] = mod.knnScore;
+    });
+    
+    console.log('🎯 KNN top scores:');
+    console.log('  Top 3:', knnModules.slice(0, 3).map(m => `${m.type} (${m.knnScore})`).join(', '));
+    
+    // Calculate hybrid scores
+    const hybridScores = [];
+    Object.keys(disasterModules).forEach(type => {
+      const staticScore = staticScores[type] || 50;
+      const knnScore = knnScores[type] || 20;
+      const hybridScore = (staticScore * weights.static) + (knnScore * weights.knn);
+      
+      const knnData = knnModules.find(m => m.type === type);
+      const staticData = staticModules.find(m => m.type === type);
+      
+      hybridScores.push({
+        ...disasterModules[type],
+        type,
+        hybridScore: Math.round(hybridScore),
+        staticScore: Math.round(staticScore),
+        knnScore: Math.round(knnScore),
+        historicalCount: knnData?.historicalCount || 0,
+        nearestEventDistance: knnData?.nearestEventDistance,
+        riskAnalysis: knnData?.riskAnalysis,
+        staticPriority: staticData?.locationPriority,
+        algorithm: 'HYBRID'
+      });
+    });
+    
+    // Sort by hybrid score
+    hybridScores.sort((a, b) => b.hybridScore - a.hybridScore);
+    
+    // Add display order and priority
+    return hybridScores.map((mod, index) => {
+      let priority = 'LOW';
+      let recommended = false;
+      let urgent = false;
+      
+      // Only top 4-5 modules get high priority
+      if (index === 0) {
+        priority = 'CRITICAL';
+        recommended = true;
+        urgent = true;
+      } else if (index >= 1 && index <= 4) {
+        priority = 'HIGH';
+        recommended = true;
+      } else if (index >= 5 && index <= 7) {
+        priority = 'MODERATE';
+        recommended = true;
+      }
+      
+      return {
+        ...mod,
+        locationPriority: priority,
+        displayOrder: index + 1,
+        recommended,
+        urgent
+      };
+    });
+  } catch (error) {
+    console.error('Hybrid personalization error:', error.message);
+    return getPersonalizedModules(state);
+  }
+}
+
 module.exports = {
   stateDisasterMapping,
   disasterModules,
   getDisasterPriority,
   getPersonalizedModules,
   getDisasterStats,
-  getAllDisastersOrdered
+  getAllDisastersOrdered,
+  // NEW KNN-based functions
+  getKNNPersonalizedModules,
+  getHybridPersonalizedModules,
+  getAllDisasterData
 };

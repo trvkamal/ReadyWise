@@ -639,6 +639,31 @@ function LearningPath() {
             
             <div className="stacked-content">
               <div className="content-card">
+                <h3>🎓 Scenario-Based Learning</h3>
+                <p>Experience real disaster situations and learn the correct safety decisions</p>
+                
+                <div className="interactive-action-card">
+                  <div className="action-icon">🎬</div>
+                  <div className="action-content">
+                    <h4>Interactive Disaster Scenarios</h4>
+                    <p>Make critical decisions in realistic situations with immediate visual feedback</p>
+                    <ul className="feature-list">
+                      <li>✓ 3 real-world scenarios</li>
+                      <li>✓ Visual decision-making</li>
+                      <li>✓ Immediate feedback on choices</li>
+                      <li>✓ Learn from mistakes safely</li>
+                    </ul>
+                  </div>
+                  <button 
+                    className="start-interactive-btn"
+                    onClick={() => navigate(`/interactive-learning/${moduleId}`)}
+                  >
+                    🚀 Start Interactive Learning
+                  </button>
+                </div>
+              </div>
+
+              <div className="content-card">
                 <h3>🔍 Safety Steps Exploration</h3>
                 <p>Learn step-by-step safety procedures</p>
                 <div className="lessons-list">

@@ -100,10 +100,8 @@ const OrganizationDashboard = () => {
   if (loading) {
     return (
       <div className="dashboard-loading">
-        <div className="loading-spinner">
-          <div className="spinner"></div>
-          <p>Loading dashboard...</p>
-        </div>
+        <div className="spinner"></div>
+        <p>Loading dashboard...</p>
       </div>
     );
   }
@@ -131,7 +129,6 @@ const OrganizationDashboard = () => {
           </div>
         </div>
       </header>
-      
 
       <div className="dashboard-stats">
         <div className="stat-card">
@@ -155,6 +152,14 @@ const OrganizationDashboard = () => {
           <div className="stat-content">
             <h3>{stats.totalClasses}</h3>
             <p>Total Classes</p>
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon">✅</div>
+          <div className="stat-content">
+            <h3>{stats.activeTeachers}</h3>
+            <p>Active Teachers</p>
           </div>
         </div>
       </div>
@@ -248,10 +253,8 @@ const OrganizationDashboard = () => {
 
               {loadingStudents ? (
                 <div className="loading-students">
-                  <div className="loading-spinner">
-                    <div className="spinner"></div>
-                    <p>Loading students...</p>
-                  </div>
+                  <div className="spinner"></div>
+                  <p>Loading students...</p>
                 </div>
               ) : teacherStudents.length === 0 ? (
                 <div className="no-students">

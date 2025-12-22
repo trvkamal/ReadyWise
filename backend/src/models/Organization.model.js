@@ -1,8 +1,3 @@
-/**
- * Organization/School Model
- * For admin accounts that manage teachers and students
- */
-
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
@@ -58,6 +53,17 @@ const organizationSchema = new mongoose.Schema({
       type: String,
       trim: true,
       match: [/^[0-9]{6}$/, 'Please provide a valid 6-digit pincode']
+    },
+    // Coordinates for KNN algorithm (auto-generated from city/state)
+    latitude: {
+      type: Number,
+      min: -90,
+      max: 90
+    },
+    longitude: {
+      type: Number,
+      min: -180,
+      max: 180
     },
     disasterPriority: [{
       type: String,
@@ -138,6 +144,28 @@ organizationSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
   
   this.password = await bcrypt.hash(this.password, 12);
+  next();
+});
+
+// Auto-geocode location before saving (if coordinates missing)
+organizationSchema.pre('save', function(next) {
+  // Only geocode if location has state and city, but missing coordinates
+  if (this.location && this.location.state && this.location.city) {
+    if (!this.location.latitude || !this.location.longitude) {
+      try {
+        const { getCoordinates } = require('../services/geocoding.service');
+        const coords = getCoordinates(this.location.state, this.location.city, this.location.pincode);
+        
+        this.location.latitude = coords.latitude;
+        this.location.longitude = coords.longitude;
+        
+        console.log(`✅ Auto-geocoded ${this.organizationName}: ${coords.resolvedLocation} (${coords.latitude}, ${coords.longitude})`);
+      } catch (error) {
+        console.warn(`⚠️  Could not auto-geocode ${this.organizationName}: ${error.message}`);
+        // Continue without geocoding - don't block the save
+      }
+    }
+  }
   next();
 });
 

@@ -18,6 +18,7 @@ import DisasterInfoPage from './pages/DisasterInfoPage';
 import DisasterModules from './pages/DisasterModules';
 import LearningPath from './pages/LearningPath';
 import GamePage from './pages/GamePage';
+import InteractiveLearning from './pages/InteractiveLearning';
 
 function App() {
   return (
@@ -46,6 +47,7 @@ function App() {
           <Route path="/quiz/:disasterType" element={<QuizPage />} />
           <Route path="/disaster/:disasterId" element={<DisasterInfoPage />} />
           <Route path="/game/:moduleId" element={<GamePage />} />
+          <Route path="/interactive-learning/:moduleId" element={<InteractiveLearning />} />
         </Routes>
       </div>
     </Router>
